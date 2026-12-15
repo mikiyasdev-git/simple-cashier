@@ -13,13 +13,13 @@
 <meta name="apple-mobile-web-app-title" content="Sumuda Cashier">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-  :root { --ink:#1f2933; --muted:#6b7280; --line:#d9dee5; --bg:#f5f6f8; --brand:#1d4e89; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  :root { --ink:#1f2933; --muted:#6b7280; --line:#d9dee5; --grid:#b9c2cf; --bg:#f5f6f8; --brand:#1d4e89; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 16px; }
   header { text-align:center; margin-bottom: 14px; }
   header h1 { margin:0; font-size: 1.5rem; letter-spacing: .5px; }
-  header p { margin:4px 0 0; color:var(--muted); font-size:.9rem; }
+  header p { margin:4px 0 0; font-weight:700; font-size:.85rem; letter-spacing:.3px; }
   .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
   .row { display:flex; flex-wrap:wrap; gap:10px; }
   .row > label, .row > .field { flex:1 1 150px; display:flex; flex-direction:column; font-size:.8rem; color:var(--muted); gap:4px; }
@@ -28,25 +28,35 @@
   button { font:inherit; font-size:.9rem; padding:9px 14px; border-radius:7px; border:1px solid var(--line); background:#fff; cursor:pointer; }
   button.primary { background:var(--brand); color:#fff; border-color:var(--brand); }
   button:hover { filter: brightness(.96); }
-  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-  h2 { font-size:1rem; margin:0 0 10px; }
-  .totals { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; }
-  .total { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
-  .total span { display:block; font-size:.75rem; color:var(--muted); }
-  .total b { font-size:1.2rem; }
-  .total.v b { color:var(--ok); } .total.p b { color:var(--warn); } .total.n b { color:var(--bad); }
-  .table-wrap { overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; font-size:.88rem; }
-  th, td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; white-space:nowrap; }
-  th { font-size:.75rem; color:var(--muted); font-weight:600; background:#fafbfc; }
-  td.num, th.num { text-align:right; }
-  td select { padding:4px 6px; font-size:.85rem; width:auto; }
-  .st-Verified { color:var(--ok); font-weight:600; }
-  .st-Pending { color:var(--warn); font-weight:600; }
-  .st-NotFound { color:var(--bad); font-weight:600; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; }
+
+  /* ---- the register sheet ---- */
+  .table-wrap { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:10px; }
+  table.sheet { border-collapse:collapse; font-size:.88rem; min-width:1150px; width:100%; }
+  .sheet th, .sheet td { border:1px solid var(--grid); padding:0; }
+  .sheet th { font-size:.72rem; font-weight:700; background:#e8ecf3; padding:6px 4px; text-align:center; line-height:1.15; }
+  .sheet td.no { text-align:center; font-size:.75rem; color:var(--muted); width:38px; background:#fafbfc; position:sticky; left:0; z-index:1; }
+  .sheet th.no { position:sticky; left:0; z-index:2; }
+  .sheet td input, .sheet td select { border:none; border-radius:0; padding:7px 6px; font-size:.88rem; background:transparent; min-width:0; }
+  .sheet td input:focus, .sheet td select:focus { outline:2px solid var(--brand); outline-offset:-2px; background:#f3f8ff; }
+  .sheet td.date { padding:0 6px; font-size:.82rem; color:var(--muted); white-space:nowrap; }
+  .sheet td.time .et-time { display:block; padding:0 6px 4px; font-size:.7rem; color:var(--brand); white-space:nowrap; }
+  .sheet td.amt input { text-align:right; }
+  .sheet tr.used td.no { color:var(--ink); font-weight:600; }
+  .sheet td.x { width:30px; text-align:center; }
+  .sheet td.room input { font-weight:600; }
   .icon { border:none; background:none; padding:4px 6px; color:var(--muted); }
   .icon:hover { color:var(--bad); }
-  .empty { text-align:center; color:var(--muted); padding:24px; }
+  .st-Verified { color:var(--ok) !important; font-weight:600; }
+  .st-Pending { color:var(--warn) !important; font-weight:600; }
+  .st-NotFound { color:var(--bad) !important; font-weight:600; }
+  .ro { padding:7px 6px; display:block; min-height:1.9em; }
+
+  .totals { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin:14px 0 8px; }
+  .total { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .total span { display:block; font-size:.75rem; color:var(--muted); font-weight:700; }
+  .total b { font-size:1.2rem; }
+  .total.v b { color:var(--ok); } .total.p b { color:var(--warn); } .total.n b { color:var(--bad); }
   .note { font-size:.8rem; color:var(--muted); line-height:1.4; }
   .print-only { display:none; }
   footer { text-align:center; margin-top:10px; }
@@ -54,34 +64,55 @@
   .datepick { display:flex; gap:6px; align-items:center; }
   .datepick select { flex:1; min-width:0; }
   .datepick #etMonth { flex:2; }
+  .datepick #etYear { flex:1.3; min-width:78px; }
+  .sheet td input.blank:not(:focus) { color:transparent; }   /* hide "--:--" in empty time boxes */
   .datepick button { padding:9px 11px; flex:none; }
-  .et-time { font-size:.75rem; color:var(--brand); }
-  td .et-time { display:block; }
   .field small { font-size:.75rem; color:var(--muted); }
-  .field > span.lbl { color:var(--muted); }
   .install-bar { display:none; align-items:center; justify-content:space-between; gap:10px; background:#e0ebf8; border:1px solid #bcd3ee; border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:.9rem; }
   .install-bar.show { display:flex; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .hint { font-size:.78rem; color:var(--muted); }
   @media (max-width: 640px) {
     .totals { grid-template-columns: repeat(2, 1fr); }
     .wrap { padding:10px; }
-    input, select { font-size:16px; }   /* stops iPhone zooming in on tap */
+    input, select, .sheet td input, .sheet td select { font-size:16px; }   /* stops iPhone zooming in on tap */
     .row > .field { flex-basis:100%; }
+    .datepick { flex-wrap:wrap; }
+    .datepick select { flex:1 1 30%; }
+    .datepick #etMonth { flex:1 1 100%; order:-1; }
+    .datepick button { flex:1 1 auto; }
+    header h1 { font-size:1.25rem; }
+    header p { font-size:.72rem; }
   }
 
-  /* ---- Print / Save as PDF: looks like the paper register ---- */
+  /* ---- Print / Save as PDF: same layout as the paper register ---- */
   @media print {
-    @page { size: A4 landscape; margin: 12mm; }
+    @page { size: A4 landscape; margin: 8mm; }
     body { background:#fff; }
+    .wrap { max-width:none; padding:0; }
     .no-print { display:none !important; }
     .print-only { display:block; }
-    .card, .total { border:none; padding:0; }
     header h1 { font-size:18pt; }
-    table { font-size:9pt; }
-    th, td { border:1px solid #000; padding:4px; }
-    th { background:#e8ecf3; color:#000; }
-    .totals { grid-template-columns: repeat(4,1fr); border:1px solid #000; padding:6px; margin-top:8px; }
-    .datepick, .field small { display:none !important; }
-    .total b { color:#000 !important; font-size:11pt; }
+    header p { font-size:10pt; }
+    .card { border:none; padding:0; margin-bottom:6px; }
+    .printhead { display:flex !important; gap:28px; font-size:10pt; }
+    .table-wrap { border:none; border-radius:0; overflow:visible; }
+    table.sheet { min-width:0; font-size:8.5pt; }
+    .sheet th, .sheet td { border:1px solid #000; }
+    .sheet th { background:#e8ecf3; color:#000; font-size:8pt; padding:3px; }
+    .sheet td.no { position:static; background:none; color:#000; }
+    .sheet tr { height:15px; }
+    header { margin-bottom:6px; }
+    header h1 { margin:0; }
+    .ro { padding:1px 3px; min-height:0; }
+    .sheet td.time .ro, .sheet td.time .et-time { display:inline; }
+    .sheet td.time .et-time { padding:0 3px 0 0; font-size:7pt; color:#000; }
+    .sheet td.date { color:#000; padding:1px 3px; font-size:8.5pt; }
+    .totals { grid-template-columns: repeat(4,1fr); gap:0; border:1px solid #000; margin:6px 0 4px; }
+    .total { border:none; border-right:1px solid #000; border-radius:0; padding:3px 6px; display:flex; gap:8px; align-items:baseline; }
+    .total span { color:#000; font-size:8pt; }
+    .total b { color:#000 !important; font-size:9pt; }
+    .note { color:#000; font-size:8pt; }
   }
 </style>
 </head>
@@ -90,7 +121,7 @@
 
   <header>
     <h1>SUMUDA VIEW HOTEL</h1>
-    <p>Daily Room Payment Register — 31 Rooms</p>
+    <p>DAILY ROOM PAYMENT REGISTER — 31 ROOMS</p>
   </header>
 
   <div class="install-bar no-print" id="installBar">
@@ -98,12 +129,12 @@
     <button class="primary" id="installBtn">Install app</button>
   </div>
 
-  <!-- Day info -->
+  <!-- Date / Reception / Shift (same line as the paper) -->
   <div class="card">
-    <div class="row">
+    <div class="row no-print">
       <div class="field">
-        <span class="lbl">Date (Ethiopian Calendar)</span>
-        <div class="datepick no-print">
+        <span>Date (Ethiopian Calendar)</span>
+        <div class="datepick">
           <button type="button" id="prevDay" title="Previous day">‹</button>
           <select id="etDay" aria-label="Day"></select>
           <select id="etMonth" aria-label="Month"></select>
@@ -111,84 +142,62 @@
           <button type="button" id="nextDay" title="Next day">›</button>
           <button type="button" id="todayBtn">Today</button>
         </div>
-        <b class="print-only" id="printDate"></b>
         <small id="gregNote"></small>
         <input type="hidden" id="day">
       </div>
-      <label>Reception / Cashier <input id="cashier" placeholder="Your name"></label>
+      <label>Reception <input id="cashier" placeholder="Your name"></label>
       <label>Shift
         <select id="shift"><option>Day</option><option>Night</option></select>
       </label>
     </div>
+    <div class="printhead" style="display:none">
+      <span>Date: <b id="pDate"></b></span>
+      <span>Reception: <b id="pCashier"></b></span>
+      <span>Shift: <b id="pShift"></b></span>
+    </div>
   </div>
 
-  <!-- Add payment -->
-  <div class="card no-print">
-    <h2 id="formTitle">Add payment</h2>
-    <form id="form" autocomplete="off">
-      <div class="row">
-        <label>Room No. * <input id="room" required inputmode="numeric" placeholder="e.g. 20"></label>
-        <label>Guest Name <input id="guest" placeholder="Guest name"></label>
-        <label>Time <input type="time" id="time"><small class="et-time" id="etTimeHint"></small></label>
-        <label>Payment Type
-          <select id="type">
-            <option>Cash</option>
-            <option>CBE Transfer</option>
-            <option>Telebirr</option>
-            <option>Other Bank</option>
-            <option>Card / POS</option>
-          </select>
-        </label>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <label>Amount (ETB) * <input id="amount" type="number" min="0" step="0.01" required placeholder="0.00"></label>
-        <label>FT Reference <input id="ref" placeholder="e.g. FT2436..."></label>
-        <label>Status
-          <select id="status"><option>Pending</option><option>Verified</option><option>Not Found</option></select>
-        </label>
-        <label>Checked By <input id="checkedBy" placeholder="Name"></label>
-      </div>
-      <div class="actions">
-        <button class="primary" type="submit" id="saveBtn">+ Add payment</button>
-        <button type="button" id="cancelEdit" style="display:none">Cancel edit</button>
-      </div>
-    </form>
-  </div>
-
-  <!-- Totals -->
-  <div class="totals" style="margin-bottom:14px">
-    <div class="total"><span>Daily Total (ETB)</span><b id="tAll">0.00</b></div>
-    <div class="total v"><span>Verified Total</span><b id="tVer">0.00</b></div>
-    <div class="total p"><span>Pending Total</span><b id="tPen">0.00</b></div>
-    <div class="total n"><span>Not Found</span><b id="tNot">0.00</b></div>
-  </div>
-
-  <!-- List -->
-  <div class="card">
-    <div class="actions no-print" style="margin:0 0 10px">
+  <div class="toolbar no-print">
+    <span class="hint">Type straight into the sheet. Press <b>Enter</b> to go to the next row. Everything saves by itself.</span>
+    <div class="actions">
       <button class="primary" id="dlExcel">⬇ Download Excel (CSV)</button>
       <button id="dlPdf">⬇ Print / Save PDF</button>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>No.</th><th>Room</th><th>Guest Name</th><th>Date</th><th>Time</th><th>Type</th>
-            <th class="num">Amount (ETB)</th><th>FT Reference</th><th>Status</th><th>Checked By</th>
-            <th class="no-print"></th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
+  </div>
+
+  <!-- The register sheet: 31 numbered rows, same columns and order as the paper -->
+  <div class="table-wrap">
+    <table class="sheet">
+      <colgroup>
+        <col style="width:38px"><col style="width:80px"><col style="width:16%"><col style="width:92px">
+        <col style="width:120px"><col style="width:130px"><col style="width:110px"><col style="width:15%">
+        <col style="width:115px"><col style="width:11%"><col class="no-print" style="width:30px">
+      </colgroup>
+      <thead>
+        <tr>
+          <th class="no">No.</th><th>Room No.</th><th>Guest Name</th><th>Payment Date</th><th>Payment<br>Time</th>
+          <th>Payment Type</th><th>Amount (ETB)</th><th>CBE FT Reference</th><th>Status</th><th>Checked By</th>
+          <th class="no-print"></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="no-print" style="margin-top:8px"><button id="addRow">+ Add extra row</button></div>
+
+  <!-- Totals bar (same as the bottom of the paper) -->
+  <div class="totals">
+    <div class="total"><span>Daily Total (ETB):</span><b id="tAll">0.00</b></div>
+    <div class="total v"><span>Verified Total:</span><b id="tVer">0.00</b></div>
+    <div class="total p"><span>Pending Total:</span><b id="tPen">0.00</b></div>
+    <div class="total n"><span>Not Found:</span><b id="tNot">0.00</b></div>
   </div>
 
   <p class="note">
-    <b>Status: Pending / Verified / Not Found.</b> A screenshot or FT reference alone does not prove payment.
-    Mark <b>Verified</b> only after the hotel account holder or an authorized bank record confirms receipt.
+    <b>Status: Pending / Verified / Not found.</b> A screenshot or FT reference alone does not prove payment.
+    Mark Verified only after the hotel account holder or an authorized bank record confirms receipt.
     Never ask customers for PINs or OTPs.
   </p>
-  <p class="note print-only">Cashier signature: ____________________ &nbsp;&nbsp; Manager signature: ____________________</p>
 
   <footer class="no-print">
     <p class="note">Data is saved only on this device/browser. Download a backup now and then.</p>
@@ -200,24 +209,38 @@
 
 <script>
 const KEY = "sumuda_register_v1";
+const ROWS = 31;
+const TYPES = ["Cash", "CBE Transfer", "Telebirr", "Other Bank", "Card / POS"];
+const STATUSES = ["Pending", "Verified", "Not Found"];
+const FIELDS = ["room", "guest", "time", "type", "amount", "ref", "status", "checkedBy"];
 const $ = id => document.getElementById(id);
 
 // ---------- storage ----------
 function loadAll() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
-function saveAll(db) { localStorage.setItem(KEY, JSON.stringify(db)); }
+function saveAll() { localStorage.setItem(KEY, JSON.stringify(db)); }
 let db = loadAll();
-let editingId = null;
 
 function today() {
   const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
   return d.toISOString().slice(0, 10);
 }
 function nowTime() { return new Date().toTimeString().slice(0, 5); }
+const blankRow = () => ({ room: "", guest: "", time: "", type: "", amount: "", ref: "", status: "", checkedBy: "" });
+const isUsed = r => !!(r.room || r.guest || r.amount || r.ref);
+
 function dayData() {
   const k = $("day").value;
-  if (!db[k]) db[k] = { cashier: localStorage.getItem(KEY + "_cashier") || "", shift: "Day", entries: [] };
-  return db[k];
+  if (!db[k]) db[k] = { cashier: localStorage.getItem(KEY + "_cashier") || "", shift: "Day", rows: [] };
+  const d = db[k];
+  if (d.entries) {   // older version kept a list of payments: move them into the numbered rows
+    d.rows = d.entries.map(e => ({ ...blankRow(), ...e, amount: e.amount === 0 ? "" : String(e.amount ?? "") }));
+    delete d.entries;
+  }
+  if (!d.rows) d.rows = [];
+  while (d.rows.length < ROWS) d.rows.push(blankRow());
+  return d;
 }
+
 // ---------- Ethiopian calendar ----------
 const ET_MONTHS = [
   ["Meskerem","መስከረም"],["Tikimt","ጥቅምት"],["Hidar","ኅዳር"],["Tahsas","ታኅሣሥ"],
@@ -246,11 +269,9 @@ function fillDatePicker() {
   $("etYear").innerHTML = opts(years, y);
   $("etMonth").innerHTML = opts(ET_MONTHS.map(([en, am], i) => [i + 1, `${en} · ${am}`]), m);
   $("etDay").innerHTML = opts(Array.from({ length: etDaysInMonth(y, m) }, (_, i) => [i + 1, i + 1]), d);
-  $("printDate").textContent = etLong(iso);
   $("gregNote").textContent = `${etLong(iso)} — Gregorian: ` +
     new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
-function setDay(iso) { $("day").value = iso; fillDatePicker(); render(); resetForm(); }
 function pickerChanged() {
   const y = +$("etYear").value, m = +$("etMonth").value;
   const d = Math.min(+$("etDay").value, etDaysInMonth(y, m));
@@ -265,62 +286,79 @@ function etTime(hhmm) {
   const period = h < 6 ? "ሌሊት (night)" : h < 12 ? "ጠዋት (morning)" : h < 18 ? "ከሰዓት (afternoon)" : "ማታ (evening)";
   return `${eh}:${String(m).padStart(2, "0")} ${period}`;
 }
-const showEtTimeHint = () => $("etTimeHint").textContent = etTime($("time").value) ? "Ethiopian: " + etTime($("time").value) : "";
+// short Ethiopian time for the sheet and Excel: "8:30 ከሰዓት"
+const etTimeShort = t => etTime(t).replace(/ \(.*\)$/, "");
 
 const money = n => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const stClass = s => s ? "st-" + s.replace(" ", "") : "";
+const options = (list, sel) => `<option value=""></option>` + list.map(v => `<option ${v === sel ? "selected" : ""}>${v}</option>`).join("");
 
-// ---------- render ----------
+// ---------- render the sheet ----------
+let readOnly = false;   // true while printing: plain text instead of boxes
+function rowHtml(r, i) {
+  const date = isUsed(r) ? etShort($("day").value) : "";
+  const cell = (f, html) => `<td class="${f}" data-i="${i}">${html}</td>`;
+  if (readOnly) {
+    return `<tr class="${isUsed(r) ? "used" : ""}">
+      <td class="no">${i + 1}</td>
+      <td><b class="ro">${esc(r.room)}</b></td><td><span class="ro">${esc(r.guest)}</span></td>
+      <td class="date">${date}</td>
+      <td class="time"><span class="ro">${esc(r.time)}</span>${r.time ? `<span class="et-time">${esc(etTimeShort(r.time))}</span>` : ""}</td>
+      <td><span class="ro">${esc(r.type)}</span></td>
+      <td style="text-align:right"><span class="ro">${r.amount !== "" ? money(r.amount) : ""}</span></td>
+      <td><span class="ro">${esc(r.ref)}</span></td>
+      <td><span class="ro ${stClass(r.status)}">${esc(r.status)}</span></td>
+      <td><span class="ro">${esc(r.checkedBy)}</span></td>
+    </tr>`;
+  }
+  return `<tr class="${isUsed(r) ? "used" : ""}" data-row="${i}">
+    <td class="no">${i + 1}</td>
+    ${cell("room", `<input data-f="room" value="${esc(r.room)}" inputmode="numeric" aria-label="Room No. row ${i + 1}">`)}
+    ${cell("guest", `<input data-f="guest" value="${esc(r.guest)}" aria-label="Guest name row ${i + 1}">`)}
+    <td class="date">${date}</td>
+    ${cell("time", `<input data-f="time" type="time" class="${r.time ? "" : "blank"}" value="${esc(r.time)}" aria-label="Payment time row ${i + 1}"><span class="et-time">${esc(etTimeShort(r.time))}</span>`)}
+    ${cell("type", `<select data-f="type" aria-label="Payment type row ${i + 1}">${options(TYPES, r.type)}</select>`)}
+    ${cell("amt", `<input data-f="amount" type="number" min="0" step="0.01" value="${esc(r.amount)}" aria-label="Amount row ${i + 1}">`)}
+    ${cell("ref", `<input data-f="ref" value="${esc(r.ref)}" aria-label="FT reference row ${i + 1}">`)}
+    ${cell("status", `<select data-f="status" class="${stClass(r.status)}" aria-label="Status row ${i + 1}">${options(STATUSES, r.status)}</select>`)}
+    ${cell("checked", `<input data-f="checkedBy" value="${esc(r.checkedBy)}" aria-label="Checked by row ${i + 1}">`)}
+    <td class="x no-print"><button class="icon" title="Clear this row" data-clear="${i}">✕</button></td>
+  </tr>`;
+}
+
 function render() {
   const d = dayData();
   $("cashier").value = d.cashier;
   $("shift").value = d.shift;
+  $("pDate").textContent = etShort($("day").value) + " E.C.";
+  $("pCashier").textContent = d.cashier;
+  $("pShift").textContent = d.shift;
+  $("rows").innerHTML = d.rows.map(rowHtml).join("");
+  renderTotals();
+}
 
-  const tb = $("rows");
-  if (!d.entries.length) {
-    tb.innerHTML = `<tr><td colspan="11" class="empty">No payments yet for this day.</td></tr>`;
-  } else {
-    tb.innerHTML = d.entries.map((e, i) => `
-      <tr>
-        <td>${i + 1}</td>
-        <td><b>${esc(e.room)}</b></td>
-        <td>${esc(e.guest)}</td>
-        <td>${esc(etShort($("day").value))}</td>
-        <td>${esc(e.time)}<span class="et-time">${esc(etTime(e.time))}</span></td>
-        <td>${esc(e.type)}</td>
-        <td class="num">${money(e.amount)}</td>
-        <td>${esc(e.ref)}</td>
-        <td>
-          <select class="st-${e.status.replace(" ", "")} no-print" data-status="${e.id}">
-            ${["Pending","Verified","Not Found"].map(s => `<option ${s===e.status?"selected":""}>${s}</option>`).join("")}
-          </select>
-          <span class="print-only">${esc(e.status)}</span>
-        </td>
-        <td>${esc(e.checkedBy)}</td>
-        <td class="no-print">
-          <button class="icon" title="Edit" data-edit="${e.id}">✎</button>
-          <button class="icon" title="Delete" data-del="${e.id}">✕</button>
-        </td>
-      </tr>`).join("");
-  }
-
-  const sum = f => d.entries.filter(f).reduce((a, e) => a + Number(e.amount || 0), 0);
+function renderTotals() {
+  const rows = dayData().rows;
+  const sum = f => rows.filter(f).reduce((a, r) => a + (parseFloat(r.amount) || 0), 0);
   $("tAll").textContent = money(sum(() => true));
-  $("tVer").textContent = money(sum(e => e.status === "Verified"));
-  $("tPen").textContent = money(sum(e => e.status === "Pending"));
-  $("tNot").textContent = money(sum(e => e.status === "Not Found"));
+  $("tVer").textContent = money(sum(r => r.status === "Verified"));
+  $("tPen").textContent = money(sum(r => r.status === "Pending"));
+  $("tNot").textContent = money(sum(r => r.status === "Not Found"));
 }
 
-function resetForm() {
-  $("form").reset();
-  $("time").value = nowTime();
-  showEtTimeHint();
-  $("checkedBy").value = $("cashier").value;
-  editingId = null;
-  $("formTitle").textContent = "Add payment";
-  $("saveBtn").textContent = "+ Add payment";
-  $("cancelEdit").style.display = "none";
+// update one row on screen without redrawing the whole sheet (keeps the cursor where it is)
+function refreshRow(tr, r) {
+  tr.classList.toggle("used", isUsed(r));
+  tr.querySelector("td.date").textContent = isUsed(r) ? etShort($("day").value) : "";
+  const ti = tr.querySelector('[data-f="time"]');
+  ti.value = r.time; ti.classList.toggle("blank", !r.time);
+  tr.querySelector(".et-time").textContent = etTimeShort(r.time);
+  const st = tr.querySelector('[data-f="status"]');
+  st.value = r.status; st.className = stClass(r.status);
 }
+
+function setDay(iso) { $("day").value = iso; fillDatePicker(); render(); }
 
 // ---------- events ----------
 ["etDay", "etMonth", "etYear"].forEach(id => $(id).addEventListener("change", pickerChanged));
@@ -328,58 +366,52 @@ $("prevDay").addEventListener("click", () => setDay(jdnToIso(isoToJdn($("day").v
 $("nextDay").addEventListener("click", () => setDay(jdnToIso(isoToJdn($("day").value) + 1)));
 $("todayBtn").addEventListener("click", () => setDay(today()));
 $("cashier").addEventListener("input", e => {
-  dayData().cashier = e.target.value;
+  dayData().cashier = e.target.value; $("pCashier").textContent = e.target.value;
   localStorage.setItem(KEY + "_cashier", e.target.value);
-  saveAll(db);
+  saveAll();
 });
-$("shift").addEventListener("change", e => { dayData().shift = e.target.value; saveAll(db); });
+$("shift").addEventListener("change", e => { dayData().shift = e.target.value; $("pShift").textContent = e.target.value; saveAll(); });
 
-$("form").addEventListener("submit", ev => {
+function onCellEdit(ev) {
+  const f = ev.target.dataset.f; if (!f) return;
+  const tr = ev.target.closest("tr"), r = dayData().rows[+tr.dataset.row];
+  r[f] = f === "amount" ? ev.target.value : ev.target.value.trimStart();
+  // fill in what a cashier would write anyway
+  if (isUsed(r) && !r.time) r.time = nowTime();
+  if (f === "amount" && r.amount !== "" && !r.status) r.status = "Pending";
+  refreshRow(tr, r);
+  renderTotals(); saveAll();
+}
+$("rows").addEventListener("input", onCellEdit);
+$("rows").addEventListener("change", onCellEdit);
+
+// Enter = same column, next row (like a paper sheet)
+$("rows").addEventListener("keydown", ev => {
+  if (ev.key !== "Enter" || !ev.target.dataset.f) return;
   ev.preventDefault();
-  const d = dayData();
-  if (!editingId && d.entries.length >= 31 && !confirm("This day already has 31 entries. Add another?")) return;
-  const entry = {
-    id: editingId || Date.now().toString(36),
-    room: $("room").value.trim(),
-    guest: $("guest").value.trim(),
-    time: $("time").value || nowTime(),
-    type: $("type").value,
-    amount: parseFloat($("amount").value) || 0,
-    ref: $("ref").value.trim(),
-    status: $("status").value,
-    checkedBy: $("checkedBy").value.trim(),
-  };
-  if (editingId) d.entries = d.entries.map(e => e.id === editingId ? entry : e);
-  else d.entries.push(entry);
-  saveAll(db); render(); resetForm(); $("room").focus();
-});
-
-$("cancelEdit").addEventListener("click", resetForm);
-$("time").addEventListener("input", showEtTimeHint);
-
-$("rows").addEventListener("change", ev => {
-  const id = ev.target.dataset.status; if (!id) return;
-  const e = dayData().entries.find(x => x.id === id);
-  e.status = ev.target.value; saveAll(db); render();
+  const tr = ev.target.closest("tr").nextElementSibling;
+  const next = tr && tr.querySelector(`[data-f="${ev.target.dataset.f}"]`);
+  if (next) next.focus();
 });
 
 $("rows").addEventListener("click", ev => {
+  const i = ev.target.dataset.clear; if (i === undefined) return;
   const d = dayData();
-  const del = ev.target.dataset.del, ed = ev.target.dataset.edit;
-  if (del && confirm("Delete this payment?")) {
-    d.entries = d.entries.filter(e => e.id !== del); saveAll(db); render();
-  }
-  if (ed) {
-    const e = d.entries.find(x => x.id === ed);
-    editingId = ed;
-    ["room","guest","time","type","amount","ref","status","checkedBy"].forEach(k => $(k).value = e[k]);
-    showEtTimeHint();
-    $("formTitle").textContent = "Edit payment";
-    $("saveBtn").textContent = "Save changes";
-    $("cancelEdit").style.display = "";
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!isUsed(d.rows[i]) || confirm(`Clear row ${+i + 1}?`)) {
+    if (+i >= ROWS) d.rows.splice(+i, 1); else d.rows[i] = blankRow();
+    saveAll(); render();
   }
 });
+
+$("addRow").addEventListener("click", () => {
+  const d = dayData(); d.rows.push(blankRow()); saveAll(); render();
+  const last = $("rows").lastElementChild.querySelector('[data-f="room"]'); last && last.focus();
+});
+
+// ---------- print: show the sheet as plain text, like the paper ----------
+window.addEventListener("beforeprint", () => { readOnly = true; render(); });
+window.addEventListener("afterprint", () => { readOnly = false; render(); });
+$("dlPdf").addEventListener("click", () => window.print());
 
 // ---------- downloads ----------
 function download(name, text, type) {
@@ -393,22 +425,23 @@ $("dlExcel").addEventListener("click", () => {
   const d = dayData(), day = $("day").value;
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = [
-    ["SUMUDA VIEW HOTEL - DAILY ROOM PAYMENT REGISTER"],
-    ["Date (E.C.)", etShort(day), "Gregorian", day, "Reception", d.cashier, "Shift", d.shift],
+    ["SUMUDA VIEW HOTEL"],
+    ["DAILY ROOM PAYMENT REGISTER — 31 ROOMS"],
+    ["Date:", etShort(day) + " E.C.", "Reception:", d.cashier, "Shift:", d.shift],
     [],
-    ["No.","Room No.","Guest Name","Payment Date (E.C.)","Payment Time","Ethiopian Time","Payment Type","Amount (ETB)","CBE FT Reference","Status","Checked By"],
-    ...d.entries.map((e, i) => [i + 1, e.room, e.guest, etShort(day), e.time, etTime(e.time), e.type, e.amount.toFixed(2), e.ref, e.status, e.checkedBy]),
+    ["No.","Room No.","Guest Name","Payment Date","Payment Time","Payment Type","Amount (ETB)","CBE FT Reference","Status","Checked By"],
+    ...d.rows.map((r, i) => [
+      i + 1, r.room, r.guest, isUsed(r) ? etShort(day) : "",
+      r.time ? `${r.time} (${etTimeShort(r.time)})` : "",
+      r.type, r.amount !== "" ? (parseFloat(r.amount) || 0).toFixed(2) : "", r.ref, r.status, r.checkedBy,
+    ]),
     [],
-    ["Daily Total (ETB)", $("tAll").textContent.replace(/,/g, "")],
-    ["Verified Total", $("tVer").textContent.replace(/,/g, "")],
-    ["Pending Total", $("tPen").textContent.replace(/,/g, "")],
-    ["Not Found", $("tNot").textContent.replace(/,/g, "")],
+    ["Daily Total (ETB):", $("tAll").textContent.replace(/,/g, ""), "Verified Total:", $("tVer").textContent.replace(/,/g, ""),
+     "Pending Total:", $("tPen").textContent.replace(/,/g, ""), "Not Found:", $("tNot").textContent.replace(/,/g, "")],
   ];
   // BOM so Excel opens it with correct characters
   download(`Sumuda-Register-${etFileDate(day)}-${d.shift}.csv`, "﻿" + lines.map(r => r.map(q).join(",")).join("\r\n"), "text/csv");
 });
-
-$("dlPdf").addEventListener("click", () => window.print());
 
 $("backup").addEventListener("click", () =>
   download(`Sumuda-Register-backup-${etFileDate(today())}.json`, JSON.stringify(db, null, 2), "application/json"));
@@ -418,7 +451,7 @@ $("restoreFile").addEventListener("change", async ev => {
   try {
     const data = JSON.parse(await f.text());
     if (!confirm("Restore this backup? Days in the backup will replace the same days here.")) return;
-    db = { ...db, ...data }; saveAll(db); render(); alert("Backup restored.");
+    db = { ...db, ...data }; saveAll(); render(); alert("Backup restored.");
   } catch { alert("That file is not a valid backup."); }
   ev.target.value = "";
 });
