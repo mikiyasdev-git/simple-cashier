@@ -1,7 +1,7 @@
 {
   "name": "Sumuda View Hotel – Daily Payment Register",
   "short_name": "Sumuda Cashier",
-  "description": "Daily payment register for rooms, drinks, food and other sales.",
+  "description": "Daily room payment register.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
