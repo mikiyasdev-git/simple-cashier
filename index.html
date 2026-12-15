@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sumuda View Hotel – Daily Payment Register</title>
+<meta name="theme-color" content="#1d4e89">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sumuda Cashier">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   :root { --ink:#1f2933; --muted:#6b7280; --line:#d9dee5; --bg:#f5f6f8; --brand:#1d4e89; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
   * { box-sizing: border-box; }
@@ -14,7 +22,7 @@
   header p { margin:4px 0 0; color:var(--muted); font-size:.9rem; }
   .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:14px; }
   .row { display:flex; flex-wrap:wrap; gap:10px; }
-  .row > label { flex:1 1 150px; display:flex; flex-direction:column; font-size:.8rem; color:var(--muted); gap:4px; }
+  .row > label, .row > .field { flex:1 1 150px; display:flex; flex-direction:column; font-size:.8rem; color:var(--muted); gap:4px; }
   input, select { font:inherit; font-size:.95rem; padding:9px 10px; border:1px solid var(--line); border-radius:7px; color:var(--ink); background:#fff; width:100%; }
   input:focus, select:focus { outline:2px solid #bcd3ee; border-color:var(--brand); }
   button { font:inherit; font-size:.9rem; padding:9px 14px; border-radius:7px; border:1px solid var(--line); background:#fff; cursor:pointer; }
@@ -26,6 +34,11 @@
   .total { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
   .total span { display:block; font-size:.75rem; color:var(--muted); }
   .total b { font-size:1.2rem; }
+  .cats { grid-template-columns: repeat(4, 1fr); }
+  .cats .total b { font-size:1rem; }
+  .cat { display:inline-block; font-size:.75rem; padding:2px 8px; border-radius:10px; background:#eef2f7; }
+  .cat-Room { background:#e0ebf8; } .cat-Drinks { background:#fdf0d5; } .cat-Food { background:#e3f4e6; } .cat-Other { background:#efe7f6; }
+  .hide { display:none !important; }
   .total.v b { color:var(--ok); } .total.p b { color:var(--warn); } .total.n b { color:var(--bad); }
   .table-wrap { overflow-x:auto; }
   table { width:100%; border-collapse:collapse; font-size:.88rem; }
@@ -43,7 +56,22 @@
   .print-only { display:none; }
   footer { text-align:center; margin-top:10px; }
   footer button { font-size:.8rem; padding:6px 10px; }
-  @media (max-width: 640px) { .totals { grid-template-columns: repeat(2, 1fr); } }
+  .datepick { display:flex; gap:6px; align-items:center; }
+  .datepick select { flex:1; min-width:0; }
+  .datepick #etMonth { flex:2; }
+  .datepick button { padding:9px 11px; flex:none; }
+  .et-time { font-size:.75rem; color:var(--brand); }
+  td .et-time { display:block; }
+  .field small { font-size:.75rem; color:var(--muted); }
+  .field > span.lbl { color:var(--muted); }
+  .install-bar { display:none; align-items:center; justify-content:space-between; gap:10px; background:#e0ebf8; border:1px solid #bcd3ee; border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:.9rem; }
+  .install-bar.show { display:flex; }
+  @media (max-width: 640px) {
+    .totals, .cats { grid-template-columns: repeat(2, 1fr); }
+    .wrap { padding:10px; }
+    input, select { font-size:16px; }   /* stops iPhone zooming in on tap */
+    .row > .field { flex-basis:100%; }
+  }
 
   /* ---- Print / Save as PDF: looks like the paper register ---- */
   @media print {
@@ -56,7 +84,9 @@
     table { font-size:9pt; }
     th, td { border:1px solid #000; padding:4px; }
     th { background:#e8ecf3; color:#000; }
-    .totals { grid-template-columns: repeat(4,1fr); border:1px solid #000; padding:6px; margin-top:8px; }
+    .totals, .cats { grid-template-columns: repeat(4,1fr); border:1px solid #000; padding:6px; margin-top:8px; }
+    .cat { background:none !important; padding:0; }
+    .datepick, .field small { display:none !important; }
     .total b { color:#000 !important; font-size:11pt; }
   }
 </style>
@@ -66,13 +96,31 @@
 
   <header>
     <h1>SUMUDA VIEW HOTEL</h1>
-    <p>Daily Room Payment Register — 31 Rooms</p>
+    <p>Daily Payment Register — Rooms, Drinks, Food &amp; Other</p>
   </header>
+
+  <div class="install-bar no-print" id="installBar">
+    <span id="installText">Install this register as an app on this device — it works without internet.</span>
+    <button class="primary" id="installBtn">Install app</button>
+  </div>
 
   <!-- Day info -->
   <div class="card">
     <div class="row">
-      <label>Date <input type="date" id="day"></label>
+      <div class="field">
+        <span class="lbl">Date (Ethiopian Calendar)</span>
+        <div class="datepick no-print">
+          <button type="button" id="prevDay" title="Previous day">‹</button>
+          <select id="etDay" aria-label="Day"></select>
+          <select id="etMonth" aria-label="Month"></select>
+          <select id="etYear" aria-label="Year"></select>
+          <button type="button" id="nextDay" title="Next day">›</button>
+          <button type="button" id="todayBtn">Today</button>
+        </div>
+        <b class="print-only" id="printDate"></b>
+        <small id="gregNote"></small>
+        <input type="hidden" id="day">
+      </div>
       <label>Reception / Cashier <input id="cashier" placeholder="Your name"></label>
       <label>Shift
         <select id="shift"><option>Day</option><option>Night</option></select>
@@ -85,9 +133,19 @@
     <h2 id="formTitle">Add payment</h2>
     <form id="form" autocomplete="off">
       <div class="row">
-        <label>Room No. * <input id="room" required inputmode="numeric" placeholder="e.g. 20"></label>
+        <label>Category *
+          <select id="category">
+            <option>Room</option>
+            <option>Drinks</option>
+            <option>Food</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label id="itemWrap" class="hide">Item / Description * <input id="item" placeholder="e.g. Beer, Tibs, Laundry" list="itemList"></label>
+        <label id="qtyWrap" class="hide" style="flex:0 1 90px">Qty <input id="qty" type="number" min="1" step="1" value="1"></label>
+        <label><span id="roomLabel">Room No. *</span> <input id="room" required inputmode="numeric" placeholder="e.g. 20"></label>
         <label>Guest Name <input id="guest" placeholder="Guest name"></label>
-        <label>Time <input type="time" id="time"></label>
+        <label>Time <input type="time" id="time"><small class="et-time" id="etTimeHint"></small></label>
         <label>Payment Type
           <select id="type">
             <option>Cash</option>
@@ -98,6 +156,7 @@
           </select>
         </label>
       </div>
+      <datalist id="itemList"></datalist>
       <div class="row" style="margin-top:10px">
         <label>Amount (ETB) * <input id="amount" type="number" min="0" step="0.01" required placeholder="0.00"></label>
         <label>FT Reference <input id="ref" placeholder="e.g. FT2436..."></label>
@@ -121,6 +180,13 @@
     <div class="total n"><span>Not Found</span><b id="tNot">0.00</b></div>
   </div>
 
+  <div class="totals cats" style="margin-bottom:14px">
+    <div class="total"><span><span class="cat cat-Room">Rooms</span></span><b id="cRoom">0.00</b></div>
+    <div class="total"><span><span class="cat cat-Drinks">Drinks</span></span><b id="cDrinks">0.00</b></div>
+    <div class="total"><span><span class="cat cat-Food">Food</span></span><b id="cFood">0.00</b></div>
+    <div class="total"><span><span class="cat cat-Other">Other</span></span><b id="cOther">0.00</b></div>
+  </div>
+
   <!-- List -->
   <div class="card">
     <div class="actions no-print" style="margin:0 0 10px">
@@ -131,7 +197,7 @@
       <table>
         <thead>
           <tr>
-            <th>No.</th><th>Room</th><th>Guest Name</th><th>Date</th><th>Time</th><th>Type</th>
+            <th>No.</th><th>Category</th><th>Room</th><th>Item</th><th class="num">Qty</th><th>Guest Name</th><th>Date</th><th>Time</th><th>Type</th>
             <th class="num">Amount (ETB)</th><th>FT Reference</th><th>Status</th><th>Checked By</th>
             <th class="no-print"></th>
           </tr>
@@ -176,6 +242,57 @@ function dayData() {
   if (!db[k]) db[k] = { cashier: localStorage.getItem(KEY + "_cashier") || "", shift: "Day", entries: [] };
   return db[k];
 }
+// ---------- Ethiopian calendar ----------
+const ET_MONTHS = [
+  ["Meskerem","መስከረም"],["Tikimt","ጥቅምት"],["Hidar","ኅዳር"],["Tahsas","ታኅሣሥ"],
+  ["Tir","ጥር"],["Yekatit","የካቲት"],["Megabit","መጋቢት"],["Miyazya","ሚያዝያ"],
+  ["Ginbot","ግንቦት"],["Sene","ሰኔ"],["Hamle","ሐምሌ"],["Nehase","ነሐሴ"],["Pagume","ጳጉሜን"],
+];
+const ET_EPOCH = 1723856;   // Julian day number of the Ethiopian (Amete Mihret) epoch
+const isoToJdn = iso => { const [y, m, d] = iso.split("-").map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 864e5) + 2440588; };
+const jdnToIso = j => new Date((j - 2440588) * 864e5).toISOString().slice(0, 10);
+function jdnToEt(j) {
+  const r = ((j - ET_EPOCH) % 1461 + 1461) % 1461;
+  const n = (r % 365) + 365 * Math.floor(r / 1460);
+  return [4 * Math.floor((j - ET_EPOCH) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460), Math.floor(n / 30) + 1, (n % 30) + 1];
+}
+const etToJdn = (y, m, d) => ET_EPOCH + 365 + 365 * (y - 1) + Math.floor(y / 4) + 30 * m + d - 31;
+const etDaysInMonth = (y, m) => m < 13 ? 30 : (y % 4 === 3 ? 6 : 5);
+const isoToEt = iso => jdnToEt(isoToJdn(iso));
+const etLong = iso => { const [y, m, d] = isoToEt(iso); return `${ET_MONTHS[m-1][0]} (${ET_MONTHS[m-1][1]}) ${d}, ${y} E.C.`; };
+const etShort = iso => { const [y, m, d] = isoToEt(iso); return `${String(d).padStart(2,"0")}/${String(m).padStart(2,"0")}/${y}`; };
+const etFileDate = iso => { const [y, m, d] = isoToEt(iso); return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}EC`; };
+
+function fillDatePicker() {
+  const iso = $("day").value, [y, m, d] = isoToEt(iso), [ty] = isoToEt(today());
+  const opts = (list, sel) => list.map(([v, t]) => `<option value="${v}" ${v === sel ? "selected" : ""}>${t}</option>`).join("");
+  const years = []; for (let i = Math.min(y, ty - 5); i <= Math.max(y, ty + 1); i++) years.push([i, i]);
+  $("etYear").innerHTML = opts(years, y);
+  $("etMonth").innerHTML = opts(ET_MONTHS.map(([en, am], i) => [i + 1, `${en} · ${am}`]), m);
+  $("etDay").innerHTML = opts(Array.from({ length: etDaysInMonth(y, m) }, (_, i) => [i + 1, i + 1]), d);
+  $("printDate").textContent = etLong(iso);
+  $("gregNote").textContent = `${etLong(iso)} — Gregorian: ` +
+    new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+function setDay(iso) { $("day").value = iso; fillDatePicker(); render(); resetForm(); }
+function pickerChanged() {
+  const y = +$("etYear").value, m = +$("etMonth").value;
+  const d = Math.min(+$("etDay").value, etDaysInMonth(y, m));
+  setDay(jdnToIso(etToJdn(y, m, d)));
+}
+
+// Ethiopian local time: the day starts at 6:00 AM, so 7:00 AM is "1:00 in the morning".
+function etTime(hhmm) {
+  if (!/^\d{1,2}:\d{2}/.test(hhmm || "")) return "";
+  const [h, m] = hhmm.split(":").map(Number);
+  const eh = (h + 6) % 12 || 12;
+  const period = h < 6 ? "ሌሊት (night)" : h < 12 ? "ጠዋት (morning)" : h < 18 ? "ከሰዓት (afternoon)" : "ማታ (evening)";
+  return `${eh}:${String(m).padStart(2, "0")} ${period}`;
+}
+const showEtTimeHint = () => $("etTimeHint").textContent = etTime($("time").value) ? "Ethiopian: " + etTime($("time").value) : "";
+
+const CATS = ["Room", "Drinks", "Food", "Other"];
+const cat = e => e.category || "Room";   // older entries were all room payments
 const money = n => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
@@ -187,15 +304,18 @@ function render() {
 
   const tb = $("rows");
   if (!d.entries.length) {
-    tb.innerHTML = `<tr><td colspan="11" class="empty">No payments yet for this day.</td></tr>`;
+    tb.innerHTML = `<tr><td colspan="14" class="empty">No payments yet for this day.</td></tr>`;
   } else {
     tb.innerHTML = d.entries.map((e, i) => `
       <tr>
         <td>${i + 1}</td>
+        <td><span class="cat cat-${esc(cat(e))}">${esc(cat(e))}</span></td>
         <td><b>${esc(e.room)}</b></td>
+        <td>${esc(e.item)}</td>
+        <td class="num">${cat(e) === "Room" ? "" : esc(e.qty || 1)}</td>
         <td>${esc(e.guest)}</td>
-        <td>${esc($("day").value)}</td>
-        <td>${esc(e.time)}</td>
+        <td>${esc(etShort($("day").value))}</td>
+        <td>${esc(e.time)}<span class="et-time">${esc(etTime(e.time))}</span></td>
         <td>${esc(e.type)}</td>
         <td class="num">${money(e.amount)}</td>
         <td>${esc(e.ref)}</td>
@@ -218,11 +338,30 @@ function render() {
   $("tVer").textContent = money(sum(e => e.status === "Verified"));
   $("tPen").textContent = money(sum(e => e.status === "Pending"));
   $("tNot").textContent = money(sum(e => e.status === "Not Found"));
+  CATS.forEach(c => $("c" + c).textContent = money(sum(e => cat(e) === c)));
+
+  // suggest items used before (all days) so the cashier types less
+  const items = new Set();
+  Object.values(db).forEach(day => (day.entries || []).forEach(e => e.item && items.add(e.item)));
+  $("itemList").innerHTML = [...items].sort().map(x => `<option value="${esc(x)}">`).join("");
+}
+
+function applyCategory() {
+  const isRoom = $("category").value === "Room";
+  $("itemWrap").classList.toggle("hide", isRoom);
+  $("qtyWrap").classList.toggle("hide", isRoom);
+  $("item").required = !isRoom;
+  $("room").required = isRoom;
+  $("roomLabel").textContent = isRoom ? "Room No. *" : "Room No. (if charged to room)";
 }
 
 function resetForm() {
+  const keepCat = $("category").value;
   $("form").reset();
+  $("category").value = keepCat;
+  applyCategory();
   $("time").value = nowTime();
+  showEtTimeHint();
   $("checkedBy").value = $("cashier").value;
   editingId = null;
   $("formTitle").textContent = "Add payment";
@@ -231,7 +370,10 @@ function resetForm() {
 }
 
 // ---------- events ----------
-$("day").addEventListener("change", () => { render(); resetForm(); });
+["etDay", "etMonth", "etYear"].forEach(id => $(id).addEventListener("change", pickerChanged));
+$("prevDay").addEventListener("click", () => setDay(jdnToIso(isoToJdn($("day").value) - 1)));
+$("nextDay").addEventListener("click", () => setDay(jdnToIso(isoToJdn($("day").value) + 1)));
+$("todayBtn").addEventListener("click", () => setDay(today()));
 $("cashier").addEventListener("input", e => {
   dayData().cashier = e.target.value;
   localStorage.setItem(KEY + "_cashier", e.target.value);
@@ -242,9 +384,14 @@ $("shift").addEventListener("change", e => { dayData().shift = e.target.value; s
 $("form").addEventListener("submit", ev => {
   ev.preventDefault();
   const d = dayData();
-  if (!editingId && d.entries.length >= 31 && !confirm("This day already has 31 entries. Add another?")) return;
+  const category = $("category").value, isRoom = category === "Room";
+  const roomCount = d.entries.filter(e => cat(e) === "Room").length;
+  if (!editingId && isRoom && roomCount >= 31 && !confirm("This day already has 31 room payments. Add another?")) return;
   const entry = {
     id: editingId || Date.now().toString(36),
+    category,
+    item: isRoom ? "" : $("item").value.trim(),
+    qty: isRoom ? "" : (parseInt($("qty").value) || 1),
     room: $("room").value.trim(),
     guest: $("guest").value.trim(),
     time: $("time").value || nowTime(),
@@ -256,10 +403,12 @@ $("form").addEventListener("submit", ev => {
   };
   if (editingId) d.entries = d.entries.map(e => e.id === editingId ? entry : e);
   else d.entries.push(entry);
-  saveAll(db); render(); resetForm(); $("room").focus();
+  saveAll(db); render(); resetForm(); (isRoom ? $("room") : $("item")).focus();
 });
 
 $("cancelEdit").addEventListener("click", resetForm);
+$("time").addEventListener("input", showEtTimeHint);
+$("category").addEventListener("change", () => { applyCategory(); ($("category").value === "Room" ? $("room") : $("item")).focus(); });
 
 $("rows").addEventListener("change", ev => {
   const id = ev.target.dataset.status; if (!id) return;
@@ -276,7 +425,10 @@ $("rows").addEventListener("click", ev => {
   if (ed) {
     const e = d.entries.find(x => x.id === ed);
     editingId = ed;
+    $("category").value = cat(e); applyCategory();
+    $("item").value = e.item || ""; $("qty").value = e.qty || 1;
     ["room","guest","time","type","amount","ref","status","checkedBy"].forEach(k => $(k).value = e[k]);
+    showEtTimeHint();
     $("formTitle").textContent = "Edit payment";
     $("saveBtn").textContent = "Save changes";
     $("cancelEdit").style.display = "";
@@ -296,25 +448,27 @@ $("dlExcel").addEventListener("click", () => {
   const d = dayData(), day = $("day").value;
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = [
-    ["SUMUDA VIEW HOTEL - DAILY ROOM PAYMENT REGISTER"],
-    ["Date", day, "Reception", d.cashier, "Shift", d.shift],
+    ["SUMUDA VIEW HOTEL - DAILY PAYMENT REGISTER"],
+    ["Date (E.C.)", etShort(day), "Gregorian", day, "Reception", d.cashier, "Shift", d.shift],
     [],
-    ["No.","Room No.","Guest Name","Payment Date","Payment Time","Payment Type","Amount (ETB)","CBE FT Reference","Status","Checked By"],
-    ...d.entries.map((e, i) => [i + 1, e.room, e.guest, day, e.time, e.type, e.amount.toFixed(2), e.ref, e.status, e.checkedBy]),
+    ["No.","Category","Room No.","Item","Qty","Guest Name","Payment Date (E.C.)","Payment Time","Ethiopian Time","Payment Type","Amount (ETB)","CBE FT Reference","Status","Checked By"],
+    ...d.entries.map((e, i) => [i + 1, cat(e), e.room, e.item || "", cat(e) === "Room" ? "" : (e.qty || 1), e.guest, etShort(day), e.time, etTime(e.time), e.type, e.amount.toFixed(2), e.ref, e.status, e.checkedBy]),
     [],
     ["Daily Total (ETB)", $("tAll").textContent.replace(/,/g, "")],
     ["Verified Total", $("tVer").textContent.replace(/,/g, "")],
     ["Pending Total", $("tPen").textContent.replace(/,/g, "")],
     ["Not Found", $("tNot").textContent.replace(/,/g, "")],
+    [],
+    ...CATS.map(c => [c + " Total", $("c" + c).textContent.replace(/,/g, "")]),
   ];
   // BOM so Excel opens it with correct characters
-  download(`Sumuda-Register-${day}-${d.shift}.csv`, "﻿" + lines.map(r => r.map(q).join(",")).join("\r\n"), "text/csv");
+  download(`Sumuda-Register-${etFileDate(day)}-${d.shift}.csv`, "﻿" + lines.map(r => r.map(q).join(",")).join("\r\n"), "text/csv");
 });
 
 $("dlPdf").addEventListener("click", () => window.print());
 
 $("backup").addEventListener("click", () =>
-  download(`Sumuda-Register-backup-${today()}.json`, JSON.stringify(db, null, 2), "application/json"));
+  download(`Sumuda-Register-backup-${etFileDate(today())}.json`, JSON.stringify(db, null, 2), "application/json"));
 $("restoreBtn").addEventListener("click", () => $("restoreFile").click());
 $("restoreFile").addEventListener("change", async ev => {
   const f = ev.target.files[0]; if (!f) return;
@@ -327,9 +481,33 @@ $("restoreFile").addEventListener("change", async ev => {
 });
 
 // ---------- start ----------
-$("day").value = today();
-render();
-resetForm();
+setDay(today());
+
+// ---------- installable app (PWA) ----------
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+// ask the browser not to clear our saved data when space is low
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", ev => {
+  ev.preventDefault(); installPrompt = ev;
+  $("installBar").classList.add("show");
+});
+$("installBtn").addEventListener("click", async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt(); await installPrompt.userChoice;
+  installPrompt = null; $("installBar").classList.remove("show");
+});
+window.addEventListener("appinstalled", () => $("installBar").classList.remove("show"));
+// iPhone / iPad have no install button: show how to do it by hand
+if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+  $("installText").innerHTML = "To install on iPhone/iPad: tap <b>Share</b> → <b>Add to Home Screen</b>.";
+  $("installBtn").style.display = "none";
+  $("installBar").classList.add("show");
+}
 </script>
 </body>
 </html>
